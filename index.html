@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Malvo Chat</title>
+<meta name="description" content="Malvo Chat – chatten, telefonieren und Bildschirm teilen mit deinen Freunden.">
+<link rel="icon" href="icon.png">
+<style>
+  :root {
+    --bg: #111217; --bg2: #1c1d25; --card: #23242e; --line: #2e3040;
+    --text: #e2e4ec; --weak: #9295a5; --accent: #7c5cff; --accent2: #ec4899; --green: #23c562;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    line-height: 1.55; overflow-x: hidden;
+  }
+  a { color: inherit; }
+  .blob { position: fixed; border-radius: 50%; filter: blur(90px); opacity: .35; z-index: -1; pointer-events: none; }
+  .b1 { width: 520px; height: 520px; background: var(--accent); top: -160px; left: -140px; }
+  .b2 { width: 560px; height: 560px; background: var(--accent2); bottom: -220px; right: -160px; opacity: .22; }
+
+  nav { display: flex; align-items: center; justify-content: space-between; max-width: 1100px; margin: 0 auto; padding: 20px 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; text-decoration: none; }
+  .brand img { width: 34px; height: 34px; }
+  nav .links a { color: var(--weak); text-decoration: none; margin-left: 22px; font-size: 15px; }
+  nav .links a:hover { color: var(--text); }
+
+  .hero { text-align: center; max-width: 820px; margin: 0 auto; padding: 70px 16px 40px; }
+  .hero .logo { width: 120px; height: 120px; animation: bob 3.2s ease-in-out infinite; filter: drop-shadow(0 18px 40px rgba(124,92,255,.45)); }
+  @keyframes bob { 50% { transform: translateY(-10px); } }
+  h1 { font-size: clamp(40px, 7vw, 68px); line-height: 1.05; margin: 22px 0 14px; letter-spacing: -1px; }
+  h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--weak); font-size: clamp(16px, 2.2vw, 20px); max-width: 620px; margin: 0 auto; }
+
+  .dl { margin-top: 34px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 12px; padding: 17px 34px; border-radius: 40px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; font-size: 19px; font-weight: 700;
+    text-decoration: none; box-shadow: 0 14px 40px rgba(124,92,255,.45); transition: transform .15s, box-shadow .15s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 18px 50px rgba(236,72,153,.45); }
+  .btn svg { width: 22px; height: 22px; }
+  .meta { color: var(--weak); font-size: 14px; }
+  .meta b { color: var(--text); font-weight: 600; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; background: rgba(35,197,98,.12); color: var(--green); font-size: 13px; }
+  .pill.off { background: rgba(237,66,69,.12); color: #ed4245; }
+
+  .shot { max-width: 980px; margin: 50px auto 0; padding: 0 16px; }
+  .window { border-radius: 16px; background: var(--bg2); border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.5); overflow: hidden; display: grid; grid-template-columns: 64px 200px 1fr; min-height: 340px; }
+  .rail { background: #0e0f13; padding: 12px 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .rail i { width: 42px; height: 42px; border-radius: 50%; display: block; }
+  .rail i:first-child { border-radius: 14px; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .side { background: #191a22; padding: 14px 10px; }
+  .side .row { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 9px; font-size: 14px; color: var(--weak); }
+  .side .row.sel { background: #2b2d3a; color: #fff; }
+  .side .av { width: 28px; height: 28px; border-radius: 50%; flex: none; }
+  .chat { padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; justify-content: flex-end; }
+  .msg { max-width: 70%; padding: 10px 14px; border-radius: 16px; font-size: 14.5px; }
+  .msg.in { background: #30323f; border-top-left-radius: 5px; }
+  .msg.out { align-self: flex-end; background: linear-gradient(90deg, var(--accent), #a855f7); color: #fff; border-top-right-radius: 5px; }
+  .react { font-size: 12px; background: #2d2f3b; border-radius: 10px; padding: 2px 8px; margin-top: 6px; display: inline-block; }
+  .input { margin-top: 6px; background: #2d2f3b; border-radius: 12px; padding: 11px 14px; color: var(--weak); font-size: 14px; }
+
+  section { max-width: 1100px; margin: 0 auto; padding: 80px 16px 10px; }
+  h2 { font-size: clamp(28px, 4vw, 38px); text-align: center; margin-bottom: 10px; }
+  .lead { text-align: center; color: var(--weak); margin-bottom: 36px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; transition: transform .15s, border-color .15s; }
+  .card:hover { transform: translateY(-3px); border-color: rgba(124,92,255,.6); }
+  .card .ic { font-size: 28px; }
+  .card h3 { font-size: 17px; margin: 10px 0 6px; }
+  .card p { color: var(--weak); font-size: 14.5px; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; counter-reset: s; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 22px 22px 70px; position: relative; }
+  .step::before { counter-increment: s; content: counter(s); position: absolute; left: 20px; top: 20px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .step h3 { font-size: 16px; margin-bottom: 4px; }
+  .step p { color: var(--weak); font-size: 14.5px; }
+
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--weak); margin-top: 10px; font-size: 14.5px; }
+
+  .cta { text-align: center; padding: 90px 16px; }
+  footer { border-top: 1px solid var(--line); color: var(--weak); text-align: center; padding: 26px 16px; font-size: 13px; }
+
+  @media (max-width: 760px) {
+    nav .links { display: none; }
+    .window { grid-template-columns: 52px 1fr; }
+    .side { display: none; }
+    .rail i { width: 34px; height: 34px; }
+    .msg { max-width: 88%; }
+  }
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+
+<nav>
+  <a class="brand" href="#"><img src="icon.png" alt="">Malvo</a>
+  <div class="links"><a href="#features">Funktionen</a><a href="#install">Installation</a><a href="#faq">FAQ</a></div>
+</nav>
+
+<header class="hero">
+  <img class="logo" src="icon.png" alt="Malvo Logo">
+  <h1>Chatten mit Freunden.<br><span>Better together.</span></h1>
+  <p class="sub">Nachrichten, Sprachanrufe, Bildschirm teilen und eigene Server – in einer schnellen App für Windows, die sich ganz von allein aktuell hält.</p>
+  <div class="dl">
+    <a class="btn" href="https://opponent-nutlike-lid.ngrok-free.dev/download" id="dlbtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+      Für Windows herunterladen
+    </a>
+    <div class="meta">Windows 10 &amp; 11 · <span id="ver">aktuelle Version</span> · kostenlos</div>
+    <div id="status" class="pill">● Server online</div>
+  </div>
+</header>
+
+<div class="shot" aria-hidden="true">
+  <div class="window">
+    <div class="rail"><i></i><i style="background:#0ea5e9"></i><i style="background:#22c55e"></i><i style="background:#f97316"></i></div>
+    <div class="side">
+      <div class="row sel"><span class="av" style="background:#ec4899"></span>Lena</div>
+      <div class="row"><span class="av" style="background:#0ea5e9"></span>Tom</div>
+      <div class="row"><span class="av" style="background:#22c55e"></span>Zocker-Runde</div>
+      <div class="row"><span class="av" style="background:#eab308"></span>Mia</div>
+    </div>
+    <div class="chat">
+      <div class="msg in">Hey! Heute Abend zocken? 🎮<br><span class="react">🔥 2</span></div>
+      <div class="msg out">Klar! Ich ruf dich um 8 an 📞</div>
+      <div class="msg in">Perfekt, ich teil dann meinen Bildschirm 🖥</div>
+      <div class="input">Nachricht an @Lena</div>
+    </div>
+  </div>
+</div>
+
+<section id="features">
+  <h2>Alles, was ihr braucht</h2>
+  <p class="lead">Gebaut in Rust – schnell, schlank und mit eurem eigenen Server.</p>
+  <div class="grid">
+    <div class="card"><div class="ic">💬</div><h3>Chats &amp; Gruppen</h3><p>Direktnachrichten und eigene Server mit Kanälen, Rollen und Einladungslinks.</p></div>
+    <div class="card"><div class="ic">📞</div><h3>Sprachanrufe</h3><p>Ruf Freunde direkt an – mit Stummschalten und Sprech-Anzeige.</p></div>
+    <div class="card"><div class="ic">🖥</div><h3>Bildschirm teilen</h3><p>Zeig im Anruf, was du gerade machst.</p></div>
+    <div class="card"><div class="ic">🖼</div><h3>Bilder &amp; Dateien</h3><p>Einfach ins Fenster ziehen – Bilder, PDFs, Musik und mehr.</p></div>
+    <div class="card"><div class="ic">😂</div><h3>Reaktionen &amp; Antworten</h3><p>Reagieren, zitieren, bearbeiten, anpinnen und <b>formatieren</b>.</p></div>
+    <div class="card"><div class="ic">👤</div><h3>Profile</h3><p>Eigenes Profilbild, Status und „Über mich“.</p></div>
+    <div class="card"><div class="ic">🔔</div><h3>Benachrichtigungen</h3><p>Windows-Popups, Sounds und @Erwähnungen – oder „Bitte nicht stören“.</p></div>
+    <div class="card"><div class="ic">🔄</div><h3>Auto-Updates</h3><p>Neue Versionen werden beim Start automatisch installiert.</p></div>
+  </div>
+</section>
+
+<section id="install">
+  <h2>In 3 Schritten dabei</h2>
+  <p class="lead">Kein Admin nötig – Malvo installiert sich nur für dein Benutzerkonto.</p>
+  <div class="steps">
+    <div class="step"><h3>Herunterladen</h3><p>Lade <b>Malvo Setup.exe</b> über den Knopf oben herunter.</p></div>
+    <div class="step"><h3>Setup starten</h3><p>Doppelklick. Falls Windows warnt: „Weitere Informationen“ → „Trotzdem ausführen“.</p></div>
+    <div class="step"><h3>Account erstellen</h3><p>Benutzername und Passwort wählen, Freunde hinzufügen – fertig!</p></div>
+  </div>
+</section>
+
+<section id="faq">
+  <h2>Häufige Fragen</h2>
+  <p class="lead">&nbsp;</p>
+  <details><summary>Warum warnt Windows beim Starten des Setups?</summary><p>Malvo ist nicht bei Microsoft signiert (das kostet viel Geld). Windows SmartScreen zeigt deshalb bei neuen Programmen eine Warnung. Klick auf „Weitere Informationen“ und dann „Trotzdem ausführen“.</p></details>
+  <details><summary>Muss ich Updates selbst installieren?</summary><p>Nein. Malvo prüft bei jedem Start und alle 15 Minuten, ob es eine neue Version gibt, und installiert sie automatisch.</p></details>
+  <details><summary>Beim Download kommt eine ngrok-Seite – ist das normal?</summary><p>Ja. Der Malvo-Server läuft über ngrok, das beim ersten Besuch einen Hinweis zeigt. Klick auf „Visit Site“, dann startet der Download.</p></details>
+  <details><summary>Wie deinstalliere ich Malvo?</summary><p>Über Windows-Einstellungen → Apps → Installierte Apps → „Malvo Chat“ → Deinstallieren.</p></details>
+  <details><summary>Ist das mit Discord verbunden?</summary><p>Nein. Malvo ist eine eigenständige App mit eigenem Server – deine Chats landen nicht bei Discord.</p></details>
+</section>
+
+<div class="cta">
+  <h2>Bereit?</h2>
+  <p class="lead">Lade Malvo herunter und schreib deinen Freunden.</p>
+  <a class="btn" href="https://opponent-nutlike-lid.ngrok-free.dev/download">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+    Malvo herunterladen
+  </a>
+</div>
+
+<footer>Malvo Chat · Better together.</footer>
+
+<script>
+  // Der Malvo-Server (liefert Version + Setup)
+  const API = 'https://opponent-nutlike-lid.ngrok-free.dev';
+  function offline() {
+    const s = document.getElementById('status');
+    s.className = 'pill off';
+    s.textContent = '● Server gerade offline – Download evtl. nicht möglich';
+  }
+  fetch(API + '/update/version', { headers: { 'ngrok-skip-browser-warning': '1' } })
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(v => {
+      const d = new Date(v.build * 1000);
+      document.getElementById('ver').textContent =
+        'Version vom ' + d.toLocaleDateString('de-DE') + ' · ' + (v.size / 1048576).toFixed(1) + ' MB';
+    })
+    .catch(offline);
+  fetch(API + '/download/info', { headers: { 'ngrok-skip-browser-warning': '1' } })
+    .then(r => r.json())
+    .then(i => {
+      if (!i.available) {
+        const s = document.getElementById('status');
+        s.className = 'pill off';
+        s.textContent = '● Setup wird gerade vorbereitet – bitte später erneut versuchen';
+      }
+    })
+    .catch(offline);
+</script>
+</body>
+</html>
